@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Core surface stack ─────────────────────────────────────────────────
+       Every value is an HSL triple without the hsl() wrapper.
+       Lightness goes: sidebar (3%) < background (4%) < card (7%) < popover (8%)
+       This gives a natural depth hierarchy without heavy borders.
+    ── */
+
+    --background:       240 10% 4%;      /* #09090b — pitch black */
+    --foreground:       240  5% 96%;     /* #f4f4f5 — near white  */
+
+    --sidebar:          240 12%  3%;     /* slightly darker + more blue-tinted */
+    --sidebar-foreground: 240  5% 52%;  /* muted nav text */
+    --sidebar-border:   240  8%  9%;    /* barely-there divider */
+
+    --card:             240  8%  7%;    /* elevated card surface */
+    --card-foreground:  240  5% 96%;
+
+    --popover:          240  8%  8%;
+    --popover-foreground: 240 5% 96%;
+
+    /* Brand ─ indigo-500 */
+    --primary:          243 75% 59%;    /* #6366f1 */
+    --primary-foreground: 240 5% 96%;
+
+    /* Subtle interactive surfaces */
+    --secondary:        240  6% 12%;
+    --secondary-foreground: 240 5% 80%;
+
+    --muted:            240  6% 11%;
+    --muted-foreground: 240  4% 45%;    /* ~zinc-500 */
+
+    --accent:           240  6% 13%;
+    --accent-foreground: 240 5% 92%;
+
+    /* Danger */
+    --destructive:        0 72% 51%;    /* red-600 */
+    --destructive-foreground: 0 0% 98%;
+
+    /* Structural */
+    --border:           240  7% 12%;    /* subtle — use sparingly */
+    --input:            240  7% 11%;
+    --ring:             243 75% 59%;    /* same as --primary */
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+  }
+
+  /* ── Premium thin scrollbars ──────────────────────────────────────────── */
+  ::-webkit-scrollbar       { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(240 6% 18%);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(240 6% 26%); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+
+@layer utilities {
+  /* Gradient brand text */
+  .text-gradient {
+    @apply bg-gradient-to-r from-indigo-400 via-violet-400 to-purple-400 bg-clip-text text-transparent;
+  }
+
+  /* Glassmorphism surface — use on overlays */
+  .glass {
+    background: hsl(240 10% 6% / 0.85);
+    backdrop-filter: blur(12px) saturate(1.4);
+    border: 1px solid hsl(240 8% 16% / 0.6);
+  }
+
+  /* Card surface with subtle top highlight — premium feel */
+  .card-surface {
+    @apply bg-card rounded-xl border border-border/60 shadow-card;
+    background-image: linear-gradient(
+      to bottom,
+      hsl(240 8% 10% / 0.4) 0%,
+      transparent 100%
+    );
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    @apply animate-skeleton rounded-md bg-muted;
+  }
+}
