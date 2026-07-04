@@ -9,6 +9,7 @@ from typing import Sequence, Union
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = "31a62c8d5e09"
@@ -47,7 +48,7 @@ def upgrade() -> None:
         sa.Column("email", sa.String(255), nullable=False),
         sa.Column("hashed_password", sa.String(255), nullable=False),
         sa.Column("full_name", sa.String(255), nullable=False),
-        sa.Column("role", sa.Enum("owner", "admin", "member", name="userrole", create_type=False), nullable=False),
+        sa.Column("role", postgresql.ENUM("owner", "admin", "member", name="userrole", create_type=False), nullable=False),
         sa.Column("is_active", sa.Boolean(), server_default="true", nullable=False),
         sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
         sa.Column("updated_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
@@ -92,7 +93,7 @@ def upgrade() -> None:
         sa.Column("owner_id", sa.Uuid(), nullable=True),
         sa.Column("name", sa.String(255), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
-        sa.Column("status", sa.Enum("active", "archived", "completed", name="projectstatus", create_type=False), nullable=False),
+        sa.Column("status", postgresql.ENUM("active", "archived", "completed", name="projectstatus", create_type=False), nullable=False),
         sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
         sa.Column("updated_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
         sa.ForeignKeyConstraint(["organization_id"], ["organizations.id"], ondelete="CASCADE"),
@@ -114,8 +115,8 @@ def upgrade() -> None:
         sa.Column("reporter_id", sa.Uuid(), nullable=True),
         sa.Column("title", sa.String(500), nullable=False),
         sa.Column("description", sa.Text(), nullable=True),
-        sa.Column("status", sa.Enum("todo", "in_progress", "in_review", "done", name="taskstatus", create_type=False), nullable=False),
-        sa.Column("priority", sa.Enum("low", "medium", "high", "critical", name="taskpriority", create_type=False), nullable=False),
+        sa.Column("status", postgresql.ENUM("todo", "in_progress", "in_review", "done", name="taskstatus", create_type=False), nullable=False),
+        sa.Column("priority", postgresql.ENUM("low", "medium", "high", "critical", name="taskpriority", create_type=False), nullable=False),
         sa.Column("due_date", sa.Date(), nullable=True),
         sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
         sa.Column("updated_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),

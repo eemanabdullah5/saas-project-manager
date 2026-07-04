@@ -53,4 +53,11 @@ class Project(UUIDMixin, TimestampMixin, Base):
     owner: Mapped[Optional[User]] = relationship(
         "User", foreign_keys=[owner_id], back_populates="owned_projects"
     )
-    tasks: Mapped[list[Task]] = relationship("Task", back_populates="project")
+    # passive_deletes: let the DB's ON DELETE CASCADE remove tasks — without it,
+    # the ORM nulls task.project_id on flush and violates the NOT NULL constraint.
+    tasks: Mapped[list[Task]] = relationship(
+        "Task",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

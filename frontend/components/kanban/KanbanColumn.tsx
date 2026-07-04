@@ -1,31 +1,32 @@
 'use client'
 
+import { Plus }                                                from 'lucide-react'
 import { useDroppable }                                        from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy }        from '@dnd-kit/sortable'
 import { cn }                                                  from '@/lib/utils'
 import { KanbanCard }                                          from './KanbanCard'
-import { AddTaskInline }                                       from './AddTaskInline'
+import { AddTaskSheet }                                        from '@/components/tasks/AddTaskSheet'
 import type { TaskResponse, TaskStatus }                       from '@/types/api'
 
 // Per-column accent colours used in the header and count pill
 const COLUMN_STYLE: Record<TaskStatus, { label: string; dot: string; pill: string }> = {
-  todo:        { label: 'text-zinc-400',   dot: 'bg-zinc-500',   pill: 'bg-zinc-500/10  text-zinc-500'   },
-  in_progress: { label: 'text-blue-400',   dot: 'bg-blue-500',   pill: 'bg-blue-500/10  text-blue-400'   },
-  in_review:   { label: 'text-violet-400', dot: 'bg-violet-500', pill: 'bg-violet-500/10 text-violet-400' },
-  done:        { label: 'text-emerald-400',dot: 'bg-emerald-500',pill: 'bg-emerald-500/10 text-emerald-400' },
+  todo:        { label: 'text-zinc-500',   dot: 'bg-zinc-400',   pill: 'bg-zinc-500/10   text-zinc-600'   },
+  in_progress: { label: 'text-blue-700',   dot: 'bg-blue-500',   pill: 'bg-blue-500/10   text-blue-700'   },
+  in_review:   { label: 'text-violet-700', dot: 'bg-violet-500', pill: 'bg-violet-500/10 text-violet-700' },
+  done:        { label: 'text-emerald-700',dot: 'bg-emerald-500',pill: 'bg-emerald-500/10 text-emerald-700' },
 }
 
 interface KanbanColumnProps {
   id: TaskStatus
   label: string
   tasks: TaskResponse[]
+  projectId: string
   onDelete: (id: string) => void
-  onAddTask: (title: string) => void
-  isCreating: boolean
+  onOpen: (task: TaskResponse) => void
 }
 
 export function KanbanColumn({
-  id, label, tasks, onDelete, onAddTask, isCreating,
+  id, label, tasks, projectId, onDelete, onOpen,
 }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id })
   const { label: labelClass, dot, pill } = COLUMN_STYLE[id]
@@ -52,10 +53,10 @@ export function KanbanColumn({
           // Make each column independently scrollable if tasks overflow
           'max-h-[calc(100vh-320px)] overflow-y-auto',
           // Subtle column background — just enough to distinguish from page bg
-          'bg-white/[0.015]',
+          'bg-black/[0.02]',
           // Transition colour when a dragged card hovers over this column
           'transition-colors duration-150',
-          isOver && 'bg-primary/[0.04] ring-1 ring-primary/20',
+          isOver && 'bg-primary/[0.06] ring-1 ring-primary/20',
         )}
         // Minimum height keeps empty columns as viable drop targets
         style={{ minHeight: 80 }}
@@ -65,7 +66,7 @@ export function KanbanColumn({
           strategy={verticalListSortingStrategy}
         >
           {tasks.map((task) => (
-            <KanbanCard key={task.id} task={task} onDelete={onDelete} />
+            <KanbanCard key={task.id} task={task} onDelete={onDelete} onOpen={onOpen} />
           ))}
         </SortableContext>
 
@@ -79,9 +80,26 @@ export function KanbanColumn({
         )}
       </div>
 
-      {/* ── Inline add ────────────────────────────────────────────────── */}
+      {/* ── Add task ──────────────────────────────────────────────────── */}
       <div className="px-0.5">
-        <AddTaskInline onAdd={onAddTask} isLoading={isCreating} />
+        <AddTaskSheet
+          projectId={projectId}
+          defaultStatus={id}
+          trigger={
+            <button
+              type="button"
+              className={cn(
+                'flex w-full items-center gap-2 rounded-md px-2 py-2',
+                'text-[13px] text-muted-foreground/70',
+                'transition-colors duration-150',
+                'hover:bg-black/[0.03] hover:text-foreground',
+              )}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add task
+            </button>
+          }
+        />
       </div>
     </div>
   )

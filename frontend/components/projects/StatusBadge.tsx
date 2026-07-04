@@ -7,17 +7,17 @@ const CONFIG: Record<
 > = {
   active: {
     label: 'Active',
-    wrapperClass: 'bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20',
-    dotClass: 'bg-emerald-400',
+    wrapperClass: 'bg-emerald-500/10 text-emerald-700 ring-1 ring-emerald-500/20',
+    dotClass: 'bg-emerald-500',
   },
   completed: {
     label: 'Completed',
-    wrapperClass: 'bg-indigo-500/10 text-indigo-400 ring-1 ring-indigo-500/20',
-    dotClass: 'bg-indigo-400',
+    wrapperClass: 'bg-blue-500/10 text-blue-700 ring-1 ring-blue-500/20',
+    dotClass: 'bg-blue-500',
   },
   archived: {
     label: 'Archived',
-    wrapperClass: 'bg-zinc-500/10 text-zinc-400 ring-1 ring-zinc-500/20',
+    wrapperClass: 'bg-zinc-500/10 text-zinc-600 ring-1 ring-zinc-500/20',
     dotClass: 'bg-zinc-500',
   },
 }

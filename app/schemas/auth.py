@@ -24,6 +24,10 @@ class UserLoginRequest(BaseModel):
     password: str
 
 
+class GoogleAuthRequest(BaseModel):
+    id_token: str
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -39,4 +43,16 @@ class UserResponse(BaseModel):
     full_name: str
     role: UserRole
     organization_id: uuid.UUID
+    organization_name: str
     is_active: bool
+
+
+class UserUpdate(BaseModel):
+    """All fields optional — only supplied fields are written (PATCH semantics)."""
+
+    full_name: Optional[str] = Field(default=None, min_length=1, max_length=255)
+
+
+class PasswordUpdate(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=100)

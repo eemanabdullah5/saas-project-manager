@@ -32,6 +32,16 @@ class Settings(BaseSettings):
     aws_storage_bucket_name: str = "your-s3-bucket"
     aws_region: str = "us-east-1"
 
+    # Google OAuth
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+
+    # Google Stitch (design import — used by one-off design-fetch scripts, not the API itself)
+    stitch_api_key: str | None = None
+
+    # Google Gemini (AI project summaries) — reads the GEMINI_API_KEY env var
+    gemini_api_key: str | None = None
+
     @property
     def is_development(self) -> bool:
         return self.app_env == "development"

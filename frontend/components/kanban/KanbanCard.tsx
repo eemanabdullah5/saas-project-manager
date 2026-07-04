@@ -18,11 +18,12 @@ const PRIORITY_BORDER: Record<TaskPriority, string> = {
 interface KanbanCardProps {
   task: TaskResponse
   onDelete?: (id: string) => void
+  onOpen?: (task: TaskResponse) => void
   /** True when rendered inside <DragOverlay> — adds elevation effect */
   isDragging?: boolean
 }
 
-export function KanbanCard({ task, onDelete, isDragging = false }: KanbanCardProps) {
+export function KanbanCard({ task, onDelete, onOpen, isDragging = false }: KanbanCardProps) {
   const {
     attributes,
     listeners,
@@ -43,9 +44,10 @@ export function KanbanCard({ task, onDelete, isDragging = false }: KanbanCardPro
       // interactive children (trash button) won't accidentally start a drag.
       {...attributes}
       {...listeners}
+      onClick={() => onOpen?.(task)}
       className={cn(
         'group relative select-none',
-        'rounded-lg border border-l-2 border-border/50 bg-card px-3 py-3',
+        'rounded-xl border border-l-2 border-border bg-card px-4 py-4',
         PRIORITY_BORDER[task.priority],
         'cursor-grab active:cursor-grabbing',
         'transition-all duration-150',
@@ -57,11 +59,12 @@ export function KanbanCard({ task, onDelete, isDragging = false }: KanbanCardPro
         isDragging && [
           'cursor-grabbing shadow-panel',
           'scale-[1.03] rotate-[0.6deg]',
-          'border-primary/30',
+          'border-primary/40',
         ],
 
-        // ── Normal hover ───────────────────────────────────────────────────
-        !isPlaceholder && !isDragging && 'hover:border-border hover:shadow-card',
+        // ── Normal hover — lift + electric-blue border, per the Stitch spec ─
+        !isPlaceholder && !isDragging &&
+          'hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-card-hover',
       )}
     >
       {/* ── Priority + delete row ──────────────────────────────────────── */}

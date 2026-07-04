@@ -8,23 +8,23 @@ const CONFIG: Record<
 > = {
   critical: {
     label:     'Critical',
-    textClass: 'text-red-400',
+    textClass: 'text-red-700',
     dotClass:  'bg-red-500',
   },
   high: {
     label:     'High',
-    textClass: 'text-orange-400',
+    textClass: 'text-orange-700',
     dotClass:  'bg-orange-500',
   },
   medium: {
     label:     'Medium',
-    textClass: 'text-blue-400',
+    textClass: 'text-blue-700',
     dotClass:  'bg-blue-500',
   },
   low: {
     label:     'Low',
-    textClass: 'text-zinc-500',
-    dotClass:  'bg-zinc-600',
+    textClass: 'text-zinc-600',
+    dotClass:  'bg-zinc-500',
   },
 }
 

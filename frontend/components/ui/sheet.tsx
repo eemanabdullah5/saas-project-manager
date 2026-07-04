@@ -43,7 +43,7 @@ const SheetContent = React.forwardRef<
         // Layout
         'fixed right-0 top-0 z-50 flex h-full w-full flex-col sm:max-w-[480px]',
         // Surface
-        'border-l border-border/60 bg-[hsl(240_8%_7%)] shadow-panel',
+        'border-l border-border bg-card shadow-panel',
         // Open animation — slide in from right
         'data-[state=open]:animate-in  data-[state=open]:slide-in-from-right-full  data-[state=open]:duration-300  data-[state=open]:ease-out',
         // Close animation — slide out to right
@@ -58,7 +58,7 @@ const SheetContent = React.forwardRef<
         className={cn(
           'absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-md',
           'text-muted-foreground/40 transition-colors duration-150',
-          'hover:bg-white/[0.06] hover:text-foreground',
+          'hover:bg-black/[0.04] hover:text-foreground',
           'focus:outline-none focus:ring-1 focus:ring-ring',
         )}
       >

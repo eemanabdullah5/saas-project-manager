@@ -50,8 +50,8 @@ export default function TeamPage() {
                     <span
                       className={cn(
                         'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-                        'bg-indigo-500/20 text-[11px] font-semibold text-indigo-300',
-                        'ring-1 ring-indigo-500/30',
+                        'bg-primary/10 text-[11px] font-semibold text-primary',
+                        'ring-1 ring-primary/20',
                       )}
                     >
                       {getInitials(member.full_name)}
@@ -85,7 +85,7 @@ function EmptyState() {
       <div
         className={cn(
           'mb-5 flex h-16 w-16 items-center justify-center rounded-2xl',
-          'bg-white/[0.03] ring-1 ring-border/60',
+          'bg-black/[0.02] ring-1 ring-border',
         )}
       >
         <Users className="h-7 w-7 text-muted-foreground/30" />

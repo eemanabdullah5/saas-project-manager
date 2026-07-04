@@ -1,9 +1,10 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Bell } from 'lucide-react'
+import { Bell, AlertTriangle } from 'lucide-react'
 import { notifications as notificationsApi } from '@/lib/api'
-import { cn, formatRelativeDate } from '@/lib/utils'
+import { useDeadlineAlerts } from '@/hooks/useDeadlineAlerts'
+import { cn, formatDate, formatRelativeDate } from '@/lib/utils'
 
 export default function NotificationsPage() {
   const { data, isLoading } = useQuery({
@@ -11,8 +12,10 @@ export default function NotificationsPage() {
     queryFn: () => notificationsApi.list(),
   })
 
+  const deadlineAlerts = useDeadlineAlerts()
+
   const items = data?.items ?? []
-  const isEmpty = !isLoading && items.length === 0
+  const isEmpty = !isLoading && items.length === 0 && deadlineAlerts.length === 0
 
   return (
     <div className="animate-fade-up space-y-6">
@@ -35,12 +38,36 @@ export default function NotificationsPage() {
         <EmptyState />
       ) : (
         <ul className="divide-y divide-border/40 overflow-hidden rounded-xl border border-border/50">
+          {deadlineAlerts.map((alert) => (
+            <li
+              key={alert.id}
+              className={cn(
+                'flex items-start gap-3 px-4 py-3',
+                alert.severity === 'overdue' ? 'bg-destructive/[0.06]' : 'bg-orange-500/[0.06]',
+              )}
+            >
+              <AlertTriangle
+                className={cn(
+                  'mt-0.5 h-4 w-4 shrink-0',
+                  alert.severity === 'overdue' ? 'text-destructive' : 'text-orange-500',
+                )}
+                aria-hidden
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-medium text-foreground">{alert.message}</p>
+                <p className="mt-0.5 text-[13px] text-muted-foreground">
+                  {alert.severity === 'overdue' ? 'Was due' : 'Due'} {formatDate(alert.dueDate)}
+                </p>
+              </div>
+            </li>
+          ))}
+
           {items.map((item) => (
             <li
               key={item.id}
               className={cn(
                 'flex items-start gap-3 px-4 py-3',
-                !item.is_read && 'bg-white/[0.02]',
+                !item.is_read && 'bg-primary/[0.04]',
               )}
             >
               <span
@@ -72,7 +99,7 @@ function EmptyState() {
       <div
         className={cn(
           'mb-5 flex h-16 w-16 items-center justify-center rounded-2xl',
-          'bg-white/[0.03] ring-1 ring-border/60',
+          'bg-black/[0.02] ring-1 ring-border',
         )}
       >
         <Bell className="h-7 w-7 text-muted-foreground/30" />

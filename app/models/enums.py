@@ -25,3 +25,10 @@ class TaskPriority(str, enum.Enum):
     medium = "medium"
     high = "high"
     critical = "critical"
+
+
+class NotificationPreference(str, enum.Enum):
+    none = "none"
+    at_deadline = "at_deadline"
+    one_day_before = "one_day_before"
+    daily = "daily"

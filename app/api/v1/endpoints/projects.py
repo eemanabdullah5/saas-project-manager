@@ -8,6 +8,7 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import CurrentUser, get_db
+from app.core.cache import purge_project_cache
 from app.core.config import settings
 from app.core.rate_limiter import get_redis, rate_limit
 from app.models.enums import ProjectStatus
@@ -29,22 +30,6 @@ router = APIRouter(
     tags=["projects"],
     dependencies=[Depends(rate_limit)],
 )
-
-
-async def _purge_project_cache(redis: Redis, org_id: uuid.UUID) -> None:
-    """Delete all cached project list pages for an org after a mutation."""
-    try:
-        cursor = 0
-        while True:
-            cursor, keys = await redis.scan(
-                cursor, match=f"cache:projects:{org_id}:*", count=100
-            )
-            if keys:
-                await redis.delete(*keys)
-            if cursor == 0:
-                break
-    except Exception:
-        pass  # Non-fatal — stale cache expires on its own within 60 s
 
 
 @router.get("", response_model=ProjectListResponse)
@@ -94,7 +79,7 @@ async def create_project(
     result = await project_service.create_project(
         db, data=body, owner_id=user.id, org_id=user.organization_id
     )
-    await _purge_project_cache(redis, user.organization_id)
+    await purge_project_cache(redis, user.organization_id)
     return result
 
 
@@ -104,7 +89,9 @@ async def get_project(
     user: CurrentUser,
     db: AsyncSession = Depends(get_db),
 ) -> ProjectResponse:
-    return await project_service.get_project_or_404(db, project_id, user.organization_id)
+    project = await project_service.get_project_or_404(db, project_id, user.organization_id)
+    await project_service.attach_task_counts(db, [project])
+    return project
 
 
 @router.patch("/{project_id}", response_model=ProjectResponse)
@@ -118,7 +105,7 @@ async def update_project(
     result = await project_service.update_project(
         db, project_id=project_id, data=body, org_id=user.organization_id
     )
-    await _purge_project_cache(redis, user.organization_id)
+    await purge_project_cache(redis, user.organization_id)
     return result
 
 
@@ -130,7 +117,7 @@ async def delete_project(
     redis: Redis = Depends(get_redis),
 ) -> None:
     await project_service.delete_project(db, project_id, user.organization_id)
-    await _purge_project_cache(redis, user.organization_id)
+    await purge_project_cache(redis, user.organization_id)
 
 
 @router.post(

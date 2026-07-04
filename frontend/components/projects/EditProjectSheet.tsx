@@ -98,7 +98,7 @@ export function EditProjectSheet({ project, open, onOpenChange }: EditProjectShe
                 required
                 maxLength={255}
                 className={cn(
-                  'w-full rounded-md border border-input bg-input px-3 py-2',
+                  'w-full rounded-md border border-border bg-input px-3 py-2',
                   'text-sm text-foreground placeholder:text-muted-foreground/35',
                   'transition-all duration-150',
                   'focus:border-ring/50 focus:outline-none focus:shadow-glow-primary',
@@ -120,7 +120,7 @@ export function EditProjectSheet({ project, open, onOpenChange }: EditProjectShe
                 placeholder="What is this project about?"
                 rows={3}
                 className={cn(
-                  'w-full resize-none rounded-md border border-input bg-input px-3 py-2',
+                  'w-full resize-none rounded-md border border-border bg-input px-3 py-2',
                   'text-sm text-foreground placeholder:text-muted-foreground/35',
                   'transition-all duration-150',
                   'focus:border-ring/50 focus:outline-none focus:shadow-glow-primary',

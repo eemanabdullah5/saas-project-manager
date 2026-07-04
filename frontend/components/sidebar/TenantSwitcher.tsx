@@ -26,15 +26,15 @@ export function TenantSwitcher() {
             'group flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5',
             'text-sm font-medium text-foreground',
             'transition-colors duration-150 focus:outline-none',
-            'hover:bg-white/[0.05]',
-            open && 'bg-white/[0.05]',
+            'hover:bg-black/[0.03]',
+            open && 'bg-black/[0.03]',
           )}
         >
           {/* Gradient org avatar */}
           <span
             className={cn(
               'flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px]',
-              'bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm',
+              'bg-gradient-to-br from-blue-600 to-primary shadow-sm',
               'text-[11px] font-bold text-white',
             )}
             aria-hidden
@@ -59,7 +59,7 @@ export function TenantSwitcher() {
           align="start"
           sideOffset={8}
           className={cn(
-            'z-50 w-64 origin-top-left rounded-xl border border-border/60 bg-popover p-1',
+            'z-50 w-64 origin-top-left rounded-xl border border-border bg-popover p-1',
             'shadow-panel',
             // Radix data-state animations — matches our CSS keyframes
             'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
@@ -103,7 +103,7 @@ export function TenantSwitcher() {
             <span
               className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                'bg-gradient-to-br from-indigo-500 to-violet-600',
+                'bg-gradient-to-br from-blue-600 to-primary',
                 'text-[13px] font-bold text-white shadow-sm',
               )}
             >

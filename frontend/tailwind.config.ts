@@ -66,17 +66,17 @@ const config: Config = {
 
         // ── Semantic status palette ───────────────────────────────────────────
         status: {
-          active: { DEFAULT: '#10b981', muted: 'rgba(16,185,129,0.12)' },
-          completed: { DEFAULT: '#6366f1', muted: 'rgba(99,102,241,0.12)' },
-          archived: { DEFAULT: '#71717a', muted: 'rgba(113,113,122,0.12)' },
+          active: { DEFAULT: '#059669', muted: 'rgba(5,150,105,0.10)' },
+          completed: { DEFAULT: '#2563eb', muted: 'rgba(37,99,235,0.10)' },
+          archived: { DEFAULT: '#71717a', muted: 'rgba(113,113,122,0.10)' },
         },
 
         // ── Task priority palette ─────────────────────────────────────────────
         priority: {
-          low: '#52525b',
-          medium: '#3b82f6',
-          high: '#f97316',
-          critical: '#ef4444',
+          low: '#71717a',
+          medium: '#2563eb',
+          high: '#ea580c',
+          critical: '#dc2626',
         },
       },
 
@@ -132,13 +132,12 @@ const config: Config = {
       },
 
       boxShadow: {
-        // Cards sit on the background — need enough depth to read without borders
-        card: '0 1px 3px hsl(0 0% 0% / 0.5), 0 1px 2px -1px hsl(0 0% 0% / 0.4)',
-        'card-hover':
-          '0 4px 20px hsl(0 0% 0% / 0.6), 0 2px 6px -2px hsl(0 0% 0% / 0.4)',
+        // Depth comes from the border + background contrast, not shadows —
+        // static cards stay flat; only hover/drag gets the diffused Z-2 lift.
+        card: '0 0 0 transparent',
+        'card-hover': '0 4px 12px hsl(220 13% 20% / 0.08)',
         // Floating panels (dropdowns, popovers, modals)
-        'panel':
-          '0 8px 32px hsl(0 0% 0% / 0.6), 0 2px 8px hsl(0 0% 0% / 0.4), inset 0 1px 0 hsl(255 255% 255% / 0.04)',
+        'panel': '0 8px 24px hsl(220 13% 20% / 0.10), 0 2px 6px hsl(220 13% 20% / 0.06)',
         // Focus glow for primary inputs
         'glow-primary':
           '0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.5)',

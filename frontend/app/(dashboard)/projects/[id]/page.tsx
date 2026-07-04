@@ -1,18 +1,24 @@
 'use client'
 
+import { useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useQuery }             from '@tanstack/react-query'
 import { ArrowLeft, Calendar, CheckCircle2 } from 'lucide-react'
-import { projects as projectsApi, tasks as tasksApi } from '@/lib/api'
+import { projects as projectsApi, tasks as tasksApi, teams as teamsApi } from '@/lib/api'
 import { KanbanBoard }   from '@/components/kanban/KanbanBoard'
 import { StatusBadge }   from '@/components/projects/StatusBadge'
+import { ProjectListView }     from '@/components/projects/ProjectListView'
+import { ProjectOverviewView } from '@/components/projects/ProjectOverviewView'
+import { ProjectTimelineView } from '@/components/projects/ProjectTimelineView'
 import { Progress }      from '@/components/ui/progress'
+import { TopNavBar, type ProjectTab } from '@/components/layout/TopNavBar'
 import { cn, formatDate } from '@/lib/utils'
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>()
   const router  = useRouter()
+  const [activeTab, setActiveTab] = useState<ProjectTab>('board')
 
   const { data: project, isLoading: projLoading } = useQuery({
     queryKey: ['project', id],
@@ -24,6 +30,12 @@ export default function ProjectPage() {
     queryKey: ['tasks', id],
     queryFn:  () => tasksApi.list({ project_id: id, limit: 500 }),
     enabled:  !!id,
+  })
+
+  const { data: team, isLoading: teamLoading } = useQuery({
+    queryKey: ['team', project?.team_id],
+    queryFn:  () => teamsApi.get(project!.team_id as string),
+    enabled:  !!project?.team_id && activeTab === 'overview',
   })
 
   const isLoading = projLoading || tasksLoading
@@ -61,6 +73,16 @@ export default function ProjectPage() {
       without causing the outer layout to scroll vertically.
     */
     <div className="flex h-[calc(100vh-80px)] flex-col gap-5 animate-fade-up">
+
+      {/* ── Top nav bar — bleeds to the edges of the padded content column ── */}
+      <div className="-mx-6 -mt-8 shrink-0 lg:-mx-10">
+        <TopNavBar
+          title={project.name}
+          projectId={id}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+        />
+      </div>
 
       {/* ── Project header ──────────────────────────────────────────────── */}
       <div className="shrink-0 space-y-4">
@@ -131,14 +153,14 @@ export default function ProjectPage() {
                 <circle
                   cx="28" cy="28" r="22"
                   fill="none"
-                  stroke="hsl(240 6% 11%)"
+                  stroke="hsl(220 14% 93%)"
                   strokeWidth="4"
                 />
                 {/* Fill */}
                 <circle
                   cx="28" cy="28" r="22"
                   fill="none"
-                  stroke="hsl(243 75% 59%)"
+                  stroke="hsl(221 83% 53%)"
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeDasharray={`${2 * Math.PI * 22}`}
@@ -167,9 +189,19 @@ export default function ProjectPage() {
         <div className="border-b border-border/40" />
       </div>
 
-      {/* ── Kanban board — takes all remaining vertical space ───────────── */}
+      {/* ── Active view — takes all remaining vertical space ─────────────── */}
       <div className="min-h-0 flex-1 overflow-hidden">
-        <KanbanBoard tasks={tasks} projectId={id} />
+        {activeTab === 'board' && <KanbanBoard tasks={tasks} projectId={id} />}
+        {activeTab === 'list' && <ProjectListView tasks={tasks} projectId={id} />}
+        {activeTab === 'overview' && (
+          <ProjectOverviewView
+            project={project}
+            tasks={tasks}
+            team={team}
+            teamLoading={!!project.team_id && teamLoading}
+          />
+        )}
+        {activeTab === 'timeline' && <ProjectTimelineView tasks={tasks} />}
       </div>
     </div>
   )
@@ -177,14 +209,14 @@ export default function ProjectPage() {
 
 // ── Priority chip (header stat) ───────────────────────────────────────────────
 const PRIORITY_CHIP: Record<string, { dot: string; text: string }> = {
-  critical: { dot: 'bg-red-500',    text: 'text-red-400'    },
-  high:     { dot: 'bg-orange-500', text: 'text-orange-400' },
-  medium:   { dot: 'bg-blue-500',   text: 'text-blue-400'   },
-  low:      { dot: 'bg-zinc-600',   text: 'text-zinc-500'   },
+  critical: { dot: 'bg-red-500',    text: 'text-red-700'    },
+  high:     { dot: 'bg-orange-500', text: 'text-orange-700' },
+  medium:   { dot: 'bg-blue-500',   text: 'text-blue-700'   },
+  low:      { dot: 'bg-zinc-500',   text: 'text-zinc-600'   },
 }
 
 function PriorityChip({ priority, count }: { priority: string; count: number }) {
-  const { dot, text } = PRIORITY_CHIP[priority] ?? { dot: 'bg-zinc-600', text: 'text-zinc-500' }
+  const { dot, text } = PRIORITY_CHIP[priority] ?? { dot: 'bg-zinc-500', text: 'text-zinc-600' }
   return (
     <span className={cn('flex items-center gap-1 text-[11px] font-medium', text)}>
       <span className={cn('h-1.5 w-1.5 rounded-full', dot)} aria-hidden />

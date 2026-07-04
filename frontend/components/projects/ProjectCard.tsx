@@ -19,12 +19,12 @@ import type { ProjectResponse } from '@/types/api'
 
 interface ProjectCardProps {
   project: ProjectResponse
-  taskStats?: { total: number; done: number }
 }
 
-export function ProjectCard({ project, taskStats }: ProjectCardProps) {
-  const total = taskStats?.total ?? 0
-  const done = taskStats?.done ?? 0
+export function ProjectCard({ project }: ProjectCardProps) {
+  // Server-computed counts — always in sync with the board, no client-side join
+  const total = project.total_tasks
+  const done = project.completed_tasks
   const progress = total > 0 ? Math.round((done / total) * 100) : 0
 
   const [editOpen, setEditOpen] = useState(false)
@@ -34,7 +34,9 @@ export function ProjectCard({ project, taskStats }: ProjectCardProps) {
     mutationFn: () => projectsApi.delete(project.id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['projects'] })
-      qc.invalidateQueries({ queryKey: ['tasks', 'summary'] })
+      // The project's tasks are cascade-deleted with it
+      qc.invalidateQueries({ queryKey: ['tasks'] })
+      qc.invalidateQueries({ queryKey: ['dashboard', 'summary'] })
     },
   })
 
@@ -65,10 +67,10 @@ export function ProjectCard({ project, taskStats }: ProjectCardProps) {
               className={cn(
                 'flex h-6 w-6 items-center justify-center rounded-md',
                 'text-transparent transition-all duration-150',
-                'hover:bg-white/[0.08] hover:text-muted-foreground',
+                'hover:bg-black/[0.05] hover:text-muted-foreground',
                 // Only show on card hover
                 'group-hover:text-muted-foreground/40',
-                'data-[state=open]:bg-white/[0.08] data-[state=open]:text-muted-foreground',
+                'data-[state=open]:bg-black/[0.05] data-[state=open]:text-muted-foreground',
               )}
               aria-label="Project options"
             >
@@ -134,7 +136,7 @@ export function ProjectCard({ project, taskStats }: ProjectCardProps) {
             <span
               className={cn(
                 'text-[11px] font-medium tabular-nums',
-                progress === 100 ? 'text-emerald-400' : 'text-muted-foreground/60',
+                progress === 100 ? 'text-emerald-700' : 'text-muted-foreground/60',
               )}
             >
               {progress}%
@@ -149,7 +151,7 @@ export function ProjectCard({ project, taskStats }: ProjectCardProps) {
         <span
           className={cn(
             'flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
-            'bg-indigo-500/20 text-[9px] font-semibold text-indigo-300',
+            'bg-primary/10 text-[9px] font-semibold text-primary',
           )}
           aria-hidden
         >
@@ -162,7 +164,7 @@ export function ProjectCard({ project, taskStats }: ProjectCardProps) {
 
         {/* Completion check for 100% projects */}
         {progress === 100 && (
-          <span className="ml-auto text-[11px] font-medium text-emerald-400">
+          <span className="ml-auto text-[11px] font-medium text-emerald-700">
             ✓ Done
           </span>
         )}

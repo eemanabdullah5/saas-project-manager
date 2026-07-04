@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useAuth } from '@/providers/AuthProvider'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
+import { GoogleButton } from '@/components/auth/GoogleButton'
 
 export default function LoginPage() {
   const { signIn } = useAuth()
@@ -30,58 +31,70 @@ export default function LoginPage() {
     <div className="mx-auto w-full max-w-sm px-4">
       {/* Logo / wordmark */}
       <div className="mb-8 text-center">
-        <span className="text-gradient text-2xl font-bold tracking-tight">
-          ProjectOS
+        <span className="text-gradient text-2xl font-bold lowercase tracking-tight">
+          pace
         </span>
         <p className="mt-2 text-sm text-muted-foreground">
           Sign in to your workspace
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="card-surface space-y-4 p-6">
-        <Field
-          label="Email"
-          type="email"
-          value={email}
-          onChange={setEmail}
-          placeholder="you@company.com"
-          autoComplete="email"
-          required
-        />
-        <Field
-          label="Password"
-          type="password"
-          value={password}
-          onChange={setPassword}
-          placeholder="••••••••"
-          autoComplete="current-password"
-          required
-        />
+      <div className="card-surface space-y-4 p-6">
+        <GoogleButton onError={setError} />
 
-        {error && (
-          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <div className="flex items-center gap-3">
+          <span className="h-px flex-1 bg-border/60" aria-hidden />
+          <span className="text-[11px] uppercase tracking-widest text-muted-foreground/50">
+            or
+          </span>
+          <span className="h-px flex-1 bg-border/60" aria-hidden />
+        </div>
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className={cn(
-            'flex w-full items-center justify-center rounded-md',
-            'bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground',
-            'transition-all duration-150',
-            'hover:brightness-110 active:scale-[0.98]',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field
+            label="Email"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            placeholder="you@company.com"
+            autoComplete="email"
+            required
+          />
+          <Field
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            required
+          />
+
+          {error && (
+            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
           )}
-        >
-          {isLoading ? (
-            <span className="h-4 w-4 animate-spin-slow rounded-full border-2 border-white/30 border-t-white" />
-          ) : (
-            'Continue'
-          )}
-        </button>
-      </form>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className={cn(
+              'flex w-full items-center justify-center rounded-md',
+              'bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground',
+              'transition-all duration-150',
+              'hover:brightness-110 active:scale-[0.98]',
+              'disabled:opacity-50 disabled:cursor-not-allowed',
+            )}
+          >
+            {isLoading ? (
+              <span className="h-4 w-4 animate-spin-slow rounded-full border-2 border-white/30 border-t-white" />
+            ) : (
+              'Continue'
+            )}
+          </button>
+        </form>
+      </div>
 
       <p className="mt-4 text-center text-sm text-muted-foreground">
         Don't have an account?{' '}

@@ -36,6 +36,9 @@ class ProjectResponse(BaseModel):
     status: ProjectStatus
     created_at: datetime
     updated_at: datetime
+    # Computed from tasks at read time — not columns on the projects table
+    total_tasks: int = 0
+    completed_tasks: int = 0
 
 
 class ProjectListResponse(BaseModel):

@@ -22,6 +22,18 @@ export function formatDate(iso: string): string {
   }).format(new Date(iso))
 }
 
+/** Converts an ISO datetime string to the local-time value <input type="datetime-local"> expects. */
+export function toDatetimeLocalValue(iso: string): string {
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/** Converts a <input type="datetime-local"> value (local time, no offset) to an ISO UTC string. */
+export function fromDatetimeLocalValue(value: string): string {
+  return new Date(value).toISOString()
+}
+
 export function formatRelativeDate(iso: string): string {
   const date = new Date(iso)
   const now = new Date()

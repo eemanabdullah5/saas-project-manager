@@ -15,6 +15,7 @@ import {
 import { cn, getInitials } from '@/lib/utils'
 import { TenantSwitcher } from './TenantSwitcher'
 import { useAuth } from '@/providers/AuthProvider'
+import { useDeadlineAlerts } from '@/hooks/useDeadlineAlerts'
 
 // ── Navigation structure ──────────────────────────────────────────────────────
 
@@ -42,6 +43,7 @@ const NAV = [
 export function Sidebar() {
   const pathname = usePathname()
   const { user, signOut } = useAuth()
+  const deadlineAlerts = useDeadlineAlerts()
 
   return (
     <aside
@@ -51,6 +53,13 @@ export function Sidebar() {
         'animate-slide-in-from-left',
       )}
     >
+      {/* ── Brand ─────────────────────────────────────────────────────────── */}
+      <div className="flex h-11 shrink-0 items-center px-4 pt-2">
+        <span className="text-[15px] font-semibold lowercase tracking-tight text-foreground">
+          pace
+        </span>
+      </div>
+
       {/* ── Org switcher ──────────────────────────────────────────────────── */}
       <div className="flex h-[52px] shrink-0 items-center border-b border-sidebar-border px-3">
         <TenantSwitcher />
@@ -63,7 +72,7 @@ export function Sidebar() {
             'group flex w-full items-center gap-2 rounded-md px-3 py-1.5',
             'text-[13px] text-sidebar-foreground',
             'transition-colors duration-150',
-            'hover:bg-white/[0.04] hover:text-foreground',
+            'hover:bg-black/[0.03] hover:text-foreground',
           )}
           // TODO: wire to a command palette (cmdk) in Phase 2
           onClick={() => {}}
@@ -73,8 +82,8 @@ export function Sidebar() {
           <span className="flex-1 text-left opacity-50">Search...</span>
           <kbd
             className={cn(
-              'hidden items-center gap-0.5 rounded border border-white/[0.08]',
-              'bg-white/[0.04] px-1.5 py-0.5 text-[10px] font-medium',
+              'hidden items-center gap-0.5 rounded border border-border',
+              'bg-muted px-1.5 py-0.5 text-[10px] font-medium',
               'text-muted-foreground sm:flex',
             )}
           >
@@ -98,38 +107,41 @@ export function Sidebar() {
                   pathname === item.href ||
                   (item.href !== '/dashboard' && pathname.startsWith(item.href + '/'))
 
+                const hasDeadlineAlerts = item.href === '/notifications' && deadlineAlerts.length > 0
+
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       className={cn(
-                        'group/item flex items-center gap-2.5 rounded-md px-3 py-1.5',
+                        'group/item flex items-center gap-2.5 rounded-r-lg px-3 py-1.5',
+                        'border-l-2',
                         'text-[13px] font-medium',
                         'transition-colors duration-150',
                         isActive
-                          ? 'bg-white/[0.07] text-foreground'
-                          : 'text-sidebar-foreground hover:bg-white/[0.04] hover:text-foreground/80',
+                          ? 'border-primary bg-secondary text-primary font-semibold'
+                          : 'border-transparent text-sidebar-foreground hover:bg-black/[0.03] hover:text-foreground/80',
                       )}
                     >
-                      <item.icon
-                        className={cn(
-                          'h-4 w-4 shrink-0 transition-colors duration-150',
-                          isActive
-                            ? 'text-primary'
-                            : 'text-muted-foreground/60 group-hover/item:text-foreground/50',
-                        )}
-                        aria-hidden
-                      />
-
-                      <span className="flex-1 truncate">{item.label}</span>
-
-                      {/* Active indicator dot */}
-                      {isActive && (
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                      <span className="relative shrink-0">
+                        <item.icon
+                          className={cn(
+                            'h-4 w-4 transition-colors duration-150',
+                            isActive
+                              ? 'text-primary'
+                              : 'text-muted-foreground/70 group-hover/item:text-foreground/60',
+                          )}
                           aria-hidden
                         />
-                      )}
+                        {hasDeadlineAlerts && (
+                          <span
+                            className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-destructive ring-2 ring-sidebar"
+                            aria-hidden
+                          />
+                        )}
+                      </span>
+
+                      <span className="flex-1 truncate">{item.label}</span>
                     </Link>
                   </li>
                 )
@@ -146,8 +158,8 @@ export function Sidebar() {
           <span
             className={cn(
               'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-              'bg-indigo-500/20 text-[11px] font-semibold text-indigo-300',
-              'ring-1 ring-indigo-500/30',
+              'bg-primary/10 text-[11px] font-semibold text-primary',
+              'ring-1 ring-primary/20',
             )}
           >
             {user?.full_name ? getInitials(user.full_name) : '–'}
@@ -169,7 +181,7 @@ export function Sidebar() {
             className={cn(
               'flex h-6 w-6 shrink-0 items-center justify-center rounded-md',
               'text-muted-foreground/0 transition-all duration-150',
-              'hover:bg-white/[0.06] hover:text-muted-foreground',
+              'hover:bg-black/[0.05] hover:text-muted-foreground',
               'group-hover:text-muted-foreground/50',
             )}
             aria-label="Sign out"

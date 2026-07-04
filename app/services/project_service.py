@@ -2,12 +2,41 @@ import uuid
 from typing import Optional
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import case, delete as sql_delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.enums import ProjectStatus
+from app.models.enums import ProjectStatus, TaskStatus
 from app.models.project import Project
+from app.models.task import Task
 from app.schemas.project import ProjectCreate, ProjectUpdate
+
+
+async def attach_task_counts(db: AsyncSession, projects: list[Project]) -> list[Project]:
+    """Annotate each project with total_tasks / completed_tasks in one grouped query.
+
+    The attributes are plain instance attrs (not columns); ProjectResponse picks
+    them up via from_attributes, defaulting to 0 for projects without tasks.
+    """
+    ids = [p.id for p in projects]
+    if not ids:
+        return projects
+
+    rows = await db.execute(
+        select(
+            Task.project_id,
+            func.count(Task.id),
+            func.count(case((Task.status == TaskStatus.done, 1))),
+        )
+        .where(Task.project_id.in_(ids))
+        .group_by(Task.project_id)
+    )
+    counts = {project_id: (total, done) for project_id, total, done in rows}
+
+    for project in projects:
+        total, done = counts.get(project.id, (0, 0))
+        project.total_tasks = total
+        project.completed_tasks = done
+    return projects
 
 
 async def get_project_or_404(
@@ -47,6 +76,7 @@ async def list_projects(
             .limit(limit)
         )
     )
+    await attach_task_counts(db, rows)
     return rows, total
 
 
@@ -87,5 +117,8 @@ async def delete_project(
     org_id: uuid.UUID,
 ) -> None:
     project = await get_project_or_404(db, project_id, org_id)
+    # Explicit bulk delete of child tasks — one statement, works regardless of
+    # whether the DB enforces the FK's ON DELETE CASCADE (SQLite tests don't).
+    await db.execute(sql_delete(Task).where(Task.project_id == project.id))
     await db.delete(project)
     await db.commit()

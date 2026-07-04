@@ -1,10 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import type { Metadata } from 'next'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { FolderKanban, Plus } from 'lucide-react'
-import { projects as projectsApi, tasks as tasksApi } from '@/lib/api'
+import { projects as projectsApi } from '@/lib/api'
 import type { ProjectStatus } from '@/types/api'
 import { ProjectCard } from '@/components/projects/ProjectCard'
 import { ProjectCardSkeleton } from '@/components/projects/ProjectCardSkeleton'
@@ -32,24 +31,6 @@ export default function ProjectsPage() {
     queryFn: () =>
       projectsApi.list(filter !== 'all' ? { status: filter } : undefined),
   })
-
-  // ── Task summary query (for progress bars) ────────────────────────────────
-  // Single request for all org tasks; grouped client-side — avoids N+1.
-  const { data: tasksData } = useQuery({
-    queryKey: ['tasks', 'summary'],
-    queryFn: () => tasksApi.list({ limit: 500 }),
-    staleTime: 60_000,
-  })
-
-  const taskStats = useMemo(() => {
-    const map: Record<string, { total: number; done: number }> = {}
-    for (const task of tasksData?.items ?? []) {
-      if (!map[task.project_id]) map[task.project_id] = { total: 0, done: 0 }
-      map[task.project_id].total++
-      if (task.status === 'done') map[task.project_id].done++
-    }
-    return map
-  }, [tasksData])
 
   const projectList = projectsData?.items ?? []
   const isEmpty = !isLoading && projectList.length === 0
@@ -82,8 +63,8 @@ export default function ProjectsPage() {
               'rounded-md px-3 py-1.5 text-[13px] font-medium',
               'transition-colors duration-150',
               filter === f.value
-                ? 'bg-white/[0.08] text-foreground'
-                : 'text-muted-foreground hover:bg-white/[0.04] hover:text-foreground/70',
+                ? 'bg-black/[0.06] text-foreground'
+                : 'text-muted-foreground hover:bg-black/[0.03] hover:text-foreground/70',
             )}
           >
             {f.label}
@@ -104,11 +85,7 @@ export default function ProjectsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {projectList.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              taskStats={taskStats[project.id]}
-            />
+            <ProjectCard key={project.id} project={project} />
           ))}
 
           {/* Ghost "add" card at the end of the grid */}
@@ -144,7 +121,7 @@ function EmptyState() {
       <div
         className={cn(
           'mb-5 flex h-16 w-16 items-center justify-center rounded-2xl',
-          'bg-white/[0.03] ring-1 ring-border/60',
+          'bg-black/[0.02] ring-1 ring-border',
         )}
       >
         <FolderKanban className="h-7 w-7 text-muted-foreground/30" />

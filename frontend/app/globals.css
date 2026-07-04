@@ -4,47 +4,47 @@
 
 @layer base {
   :root {
-    /* ── Core surface stack ─────────────────────────────────────────────────
-       Every value is an HSL triple without the hsl() wrapper.
-       Lightness goes: sidebar (3%) < background (4%) < card (7%) < popover (8%)
-       This gives a natural depth hierarchy without heavy borders.
+    /* ── Core surface stack — light mode (Stitch "Modern Minimalist" system) ──
+       Values sourced from the Stitch dashboard design tokens:
+       page canvas #f8f9fa, card/panel surfaces #ffffff, dark-slate text #1f2937,
+       electric-blue primary #2563eb, ultra-subtle #e5e7eb borders.
     ── */
 
-    --background:       240 10% 4%;      /* #09090b — pitch black */
-    --foreground:       240  5% 96%;     /* #f4f4f5 — near white  */
+    --background:       210 17% 98%;    /* #f8f9fa — ultra-light gray canvas */
+    --foreground:       215 28% 17%;    /* #1f2937 — dark slate text */
 
-    --sidebar:          240 12%  3%;     /* slightly darker + more blue-tinted */
-    --sidebar-foreground: 240  5% 52%;  /* muted nav text */
-    --sidebar-border:   240  8%  9%;    /* barely-there divider */
+    --sidebar:          210 17% 98%;    /* same as background — sidebar sits flush with canvas */
+    --sidebar-foreground: 230 12% 30%; /* #434655 — muted nav text */
+    --sidebar-border:   220 13% 91%;   /* #e5e7eb — hairline divider */
 
-    --card:             240  8%  7%;    /* elevated card surface */
-    --card-foreground:  240  5% 96%;
+    --card:             0 0% 100%;      /* #ffffff — elevated card/panel surface */
+    --card-foreground:  215 28% 17%;
 
-    --popover:          240  8%  8%;
-    --popover-foreground: 240 5% 96%;
+    --popover:          0 0% 100%;
+    --popover-foreground: 215 28% 17%;
 
-    /* Brand ─ indigo-500 */
-    --primary:          243 75% 59%;    /* #6366f1 */
-    --primary-foreground: 240 5% 96%;
+    /* Brand ─ electric blue */
+    --primary:          221 83% 53%;    /* #2563eb */
+    --primary-foreground: 0 0% 100%;
 
     /* Subtle interactive surfaces */
-    --secondary:        240  6% 12%;
-    --secondary-foreground: 240 5% 80%;
+    --secondary:        220 14% 95%;
+    --secondary-foreground: 215 28% 17%;
 
-    --muted:            240  6% 11%;
-    --muted-foreground: 240  4% 45%;    /* ~zinc-500 */
+    --muted:            220 14% 96%;
+    --muted-foreground: 230 12% 30%;    /* #434655 */
 
-    --accent:           240  6% 13%;
-    --accent-foreground: 240 5% 92%;
+    --accent:           220 14% 95%;
+    --accent-foreground: 215 28% 17%;
 
     /* Danger */
-    --destructive:        0 72% 51%;    /* red-600 */
-    --destructive-foreground: 0 0% 98%;
+    --destructive:        0 75% 42%;    /* #ba1a1a */
+    --destructive-foreground: 0 0% 100%;
 
     /* Structural */
-    --border:           240  7% 12%;    /* subtle — use sparingly */
-    --input:            240  7% 11%;
-    --ring:             243 75% 59%;    /* same as --primary */
+    --border:           220 13% 91%;    /* #e5e7eb — the system's one universal border color */
+    --input:            0 0% 100%;      /* white field fill; pair with border-border, not border-input */
+    --ring:             221 83% 53%;    /* same as --primary */
 
     --radius: 0.5rem;
   }
@@ -71,34 +71,29 @@
   ::-webkit-scrollbar       { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: hsl(240 6% 18%);
+    background: hsl(220 13% 85%);
     border-radius: 9999px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(240 6% 26%); }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(220 13% 75%); }
   ::-webkit-scrollbar-corner { background: transparent; }
 }
 
 @layer utilities {
   /* Gradient brand text */
   .text-gradient {
-    @apply bg-gradient-to-r from-indigo-400 via-violet-400 to-purple-400 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-500 bg-clip-text text-transparent;
   }
 
   /* Glassmorphism surface — use on overlays */
   .glass {
-    background: hsl(240 10% 6% / 0.85);
+    background: hsl(0 0% 100% / 0.85);
     backdrop-filter: blur(12px) saturate(1.4);
-    border: 1px solid hsl(240 8% 16% / 0.6);
+    border: 1px solid hsl(220 13% 91% / 0.8);
   }
 
-  /* Card surface with subtle top highlight — premium feel */
+  /* Card surface — flat white panel, ultra-subtle border, near-no shadow */
   .card-surface {
-    @apply bg-card rounded-xl border border-border/60 shadow-card;
-    background-image: linear-gradient(
-      to bottom,
-      hsl(240 8% 10% / 0.4) 0%,
-      transparent 100%
-    );
+    @apply bg-card rounded-xl border border-border shadow-card;
   }
 
   /* Skeleton shimmer */

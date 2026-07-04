@@ -1,5 +1,8 @@
 import type {
+  AISummaryRequest,
+  AISummaryResponse,
   DashboardSummary,
+  GoogleAuthRequest,
   NotificationListResponse,
   OrganizationResponse,
   OrganizationUpdate,
@@ -117,6 +120,12 @@ export const auth = {
       body: JSON.stringify(data),
     }),
 
+  google: (data: GoogleAuthRequest) =>
+    request<TokenResponse>('/api/v1/auth/google', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
   me: () => request<UserProfile>('/api/v1/auth/me'),
 
   updateProfile: (data: UserUpdate) =>
@@ -127,6 +136,16 @@ export const auth = {
 
   changePassword: (data: PasswordUpdate) =>
     request<void>('/api/v1/auth/me/password', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+}
+
+// ── AI endpoints ──────────────────────────────────────────────────────────────
+
+export const ai = {
+  summary: (data: AISummaryRequest) =>
+    request<AISummaryResponse>('/api/v1/ai/summary', {
       method: 'POST',
       body: JSON.stringify(data),
     }),

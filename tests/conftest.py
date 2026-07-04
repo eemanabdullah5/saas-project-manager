@@ -54,9 +54,10 @@ async def _create_tables() -> AsyncGenerator[None, None]:
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     yield
-    async with _test_engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-    await _test_engine.dispose()
+    # ── Commented out below to preserve test.db on your hard drive ───────────
+    # async with _test_engine.begin() as conn:
+    #     await conn.run_sync(Base.metadata.drop_all)
+    # await _test_engine.dispose()
 
 
 # ── Per-test DB session ───────────────────────────────────────────────────────

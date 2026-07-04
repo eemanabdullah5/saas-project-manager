@@ -8,7 +8,7 @@ import { cn, getInitials } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
 const inputClass = cn(
-  'w-full rounded-md border border-input bg-input px-3 py-2',
+  'w-full rounded-md border border-border bg-input px-3 py-2',
   'text-sm text-foreground placeholder:text-muted-foreground/35',
   'transition-all duration-150',
   'focus:border-ring/50 focus:outline-none focus:shadow-glow-primary',
@@ -87,8 +87,8 @@ function ProfileSection() {
         <span
           className={cn(
             'flex h-12 w-12 shrink-0 items-center justify-center rounded-full',
-            'bg-indigo-500/20 text-[15px] font-semibold text-indigo-300',
-            'ring-1 ring-indigo-500/30',
+            'bg-primary/10 text-[15px] font-semibold text-primary',
+            'ring-1 ring-primary/20',
           )}
         >
           {user?.full_name ? getInitials(user.full_name) : '–'}
@@ -138,7 +138,7 @@ function ProfileSection() {
             {isPending ? 'Saving…' : 'Save changes'}
           </Button>
           {status === 'success' && (
-            <span className="text-[13px] text-emerald-400">Saved</span>
+            <span className="text-[13px] text-emerald-700">Saved</span>
           )}
         </div>
       </form>
@@ -231,7 +231,7 @@ function PasswordSection() {
           >
             {isPending ? 'Updating…' : 'Update password'}
           </Button>
-          {success && <span className="text-[13px] text-emerald-400">Password updated</span>}
+          {success && <span className="text-[13px] text-emerald-700">Password updated</span>}
         </div>
       </form>
     </SettingsSection>
@@ -312,7 +312,7 @@ function OrganizationSection() {
               >
                 {isPending ? 'Saving…' : 'Save changes'}
               </Button>
-              {success && <span className="text-[13px] text-emerald-400">Saved</span>}
+              {success && <span className="text-[13px] text-emerald-700">Saved</span>}
             </div>
           )}
         </form>

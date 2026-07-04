@@ -13,7 +13,7 @@ export function StatCard({ icon: Icon, label, value }: StatCardProps) {
       <span
         className={cn(
           'flex h-9 w-9 items-center justify-center rounded-full',
-          'bg-indigo-500/20 text-indigo-300',
+          'bg-primary/10 text-primary',
         )}
         aria-hidden
       >

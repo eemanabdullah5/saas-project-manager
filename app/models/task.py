@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import datetime
 from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import Date, Enum as SAEnum, ForeignKey, Index, String, Text, Uuid
+from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, Index, String, Text, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
-from app.models.enums import TaskPriority, TaskStatus
+from app.models.enums import NotificationPreference, TaskPriority, TaskStatus
 from app.models.mixins import TimestampMixin, UUIDMixin
 
 if TYPE_CHECKING:
@@ -58,7 +58,12 @@ class Task(UUIDMixin, TimestampMixin, Base):
         SAEnum(TaskPriority, name="taskpriority", native_enum=True),
         default=TaskPriority.medium,
     )
-    due_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    due_date: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    notification_preference: Mapped[NotificationPreference] = mapped_column(
+        SAEnum(NotificationPreference, name="notificationpreference", native_enum=True),
+        default=NotificationPreference.none,
+        server_default=NotificationPreference.none.value,
+    )
 
     project: Mapped[Project] = relationship("Project", back_populates="tasks")
     assignee: Mapped[Optional[User]] = relationship(

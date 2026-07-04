@@ -13,8 +13,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'ProjectOS',
-    template: '%s · ProjectOS',
+    default: 'pace',
+    template: '%s · pace',
   },
   description: 'Enterprise project management, reimagined.',
   icons: {
@@ -23,14 +23,13 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#09090b',
-  colorScheme: 'dark',
+  themeColor: '#f8f9fa',
+  colorScheme: 'light',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // `dark` class is hardcoded — dark mode first, always.
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans`}>
         <QueryProvider>
           <AuthProvider>{children}</AuthProvider>

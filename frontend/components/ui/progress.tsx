@@ -14,14 +14,14 @@ export function Progress({ value = 0, className, indicatorClassName }: ProgressP
     <ProgressPrimitive.Root
       value={clamped}
       className={cn(
-        'relative h-1 w-full overflow-hidden rounded-full bg-white/[0.06]',
+        'relative h-1 w-full overflow-hidden rounded-full bg-muted',
         className,
       )}
     >
       <ProgressPrimitive.Indicator
         className={cn(
           'h-full rounded-full',
-          'bg-gradient-to-r from-indigo-500 to-violet-500',
+          'bg-primary',
           'transition-all duration-700 ease-out',
           indicatorClassName,
         )}

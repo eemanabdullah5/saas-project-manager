@@ -2,6 +2,7 @@
 export type ProjectStatus = 'active' | 'archived' | 'completed'
 export type TaskStatus = 'todo' | 'in_progress' | 'in_review' | 'done'
 export type TaskPriority = 'low' | 'medium' | 'high' | 'critical'
+export type NotificationPreference = 'none' | 'at_deadline' | 'one_day_before' | 'daily'
 export type UserRole = 'owner' | 'admin' | 'member'
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
@@ -26,6 +27,10 @@ export interface UserRegisterRequest {
   full_name: string
   organization_name: string
   organization_slug: string
+}
+
+export interface GoogleAuthRequest {
+  id_token: string
 }
 
 export interface UserUpdate {
@@ -95,6 +100,8 @@ export interface ProjectResponse {
   status: ProjectStatus
   created_at: string
   updated_at: string
+  total_tasks: number
+  completed_tasks: number
 }
 
 export interface ProjectListResponse {
@@ -131,6 +138,7 @@ export interface TaskResponse {
   status: TaskStatus
   priority: TaskPriority
   due_date: string | null
+  notification_preference: NotificationPreference
   created_at: string
   updated_at: string
 }
@@ -150,15 +158,37 @@ export interface TaskCreate {
   status?: TaskStatus
   priority?: TaskPriority
   due_date?: string
+  notification_preference?: NotificationPreference
 }
 
 export interface TaskUpdate {
   title?: string
-  description?: string
+  description?: string | null
   assignee_id?: string
   status?: TaskStatus
   priority?: TaskPriority
-  due_date?: string
+  due_date?: string | null
+  notification_preference?: NotificationPreference
+}
+
+// ── AI ────────────────────────────────────────────────────────────────────────
+export interface AITaskInput {
+  title: string
+  status: TaskStatus
+  priority: TaskPriority
+  due_date?: string | null
+}
+
+export interface AISummaryRequest {
+  project_name: string
+  project_description?: string | null
+  column_counts: Record<string, number>
+  tasks: AITaskInput[]
+}
+
+export interface AISummaryResponse {
+  summary: string
+  model: string
 }
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────

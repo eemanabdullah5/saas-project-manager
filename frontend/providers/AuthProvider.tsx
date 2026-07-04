@@ -16,6 +16,7 @@ interface AuthContextValue {
   isLoading: boolean
   signIn: (email: string, password: string) => Promise<void>
   signUp: (data: UserRegisterRequest) => Promise<void>
+  signInWithGoogle: (idToken: string) => Promise<void>
   signOut: () => void
   refreshUser: () => Promise<void>
 }
@@ -88,6 +89,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [handleToken],
   )
 
+  const signInWithGoogle = useCallback(
+    async (idToken: string) => {
+      const { access_token } = await auth.google({ id_token: idToken })
+      await handleToken(access_token)
+      window.location.replace('/dashboard')
+    },
+    [handleToken],
+  )
+
   const signOut = useCallback(() => {
     tokenStorage.clear()
     userStorage.clear()
@@ -106,7 +116,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, token, isLoading, signIn, signUp, signOut, refreshUser }}
+      value={{
+        user,
+        token,
+        isLoading,
+        signIn,
+        signUp,
+        signInWithGoogle,
+        signOut,
+        refreshUser,
+      }}
     >
       {children}
     </AuthContext.Provider>

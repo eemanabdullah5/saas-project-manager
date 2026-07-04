@@ -76,8 +76,8 @@ export default function MyTasksPage() {
               'rounded-md px-3 py-1.5 text-[13px] font-medium',
               'transition-colors duration-150',
               filter === f.value
-                ? 'bg-white/[0.08] text-foreground'
-                : 'text-muted-foreground hover:bg-white/[0.04] hover:text-foreground/70',
+                ? 'bg-black/[0.06] text-foreground'
+                : 'text-muted-foreground hover:bg-black/[0.03] hover:text-foreground/70',
             )}
           >
             {f.label}
@@ -102,7 +102,7 @@ export default function MyTasksPage() {
                 key={task.id}
                 className={cn(
                   'flex items-center gap-4 px-4 py-3',
-                  'transition-colors duration-150 hover:bg-white/[0.02]',
+                  'transition-colors duration-150 hover:bg-black/[0.02]',
                 )}
               >
                 <div className="min-w-0 flex-1">
@@ -144,7 +144,7 @@ function EmptyState() {
       <div
         className={cn(
           'mb-5 flex h-16 w-16 items-center justify-center rounded-2xl',
-          'bg-white/[0.03] ring-1 ring-border/60',
+          'bg-black/[0.02] ring-1 ring-border',
         )}
       >
         <CheckSquare2 className="h-7 w-7 text-muted-foreground/30" />

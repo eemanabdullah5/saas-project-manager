@@ -15,7 +15,7 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useMutation, useQueryClient }  from '@tanstack/react-query'
 import { tasks as tasksApi }            from '@/lib/api'
-import { useAuth }                      from '@/providers/AuthProvider'
+import { EditTaskSheet }                from '@/components/tasks/EditTaskSheet'
 import type { TaskListResponse, TaskResponse, TaskStatus } from '@/types/api'
 import { KanbanColumn } from './KanbanColumn'
 import { KanbanCard }   from './KanbanCard'
@@ -36,8 +36,14 @@ interface KanbanBoardProps {
 
 export function KanbanBoard({ tasks, projectId }: KanbanBoardProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [editingTask, setEditingTask] = useState<TaskResponse | null>(null)
+  const [editOpen, setEditOpen] = useState(false)
   const qc = useQueryClient()
-  const { user } = useAuth()
+
+  function openTask(task: TaskResponse) {
+    setEditingTask(task)
+    setEditOpen(true)
+  }
 
   // ── 8px drag distance prevents accidental drags when clicking buttons ────
   const sensors = useSensors(
@@ -68,7 +74,10 @@ export function KanbanBoard({ tasks, projectId }: KanbanBoardProps) {
 
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['tasks', projectId] })
-      qc.invalidateQueries({ queryKey: ['tasks', 'summary'] })
+      qc.invalidateQueries({ queryKey: ['tasks', 'mine'] })
+      qc.invalidateQueries({ queryKey: ['dashboard', 'summary'] })
+      qc.invalidateQueries({ queryKey: ['projects'] })
+      qc.invalidateQueries({ queryKey: ['project', projectId] })
     },
   })
 
@@ -93,17 +102,10 @@ export function KanbanBoard({ tasks, projectId }: KanbanBoardProps) {
 
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['tasks', projectId] })
-      qc.invalidateQueries({ queryKey: ['tasks', 'summary'] })
-    },
-  })
-
-  // ── Create task (inline) ──────────────────────────────────────────────────
-  const createTask = useMutation({
-    mutationFn: ({ title, status }: { title: string; status: TaskStatus }) =>
-      tasksApi.create({ project_id: projectId, title, status, assignee_id: user?.id }),
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['tasks', projectId] })
-      qc.invalidateQueries({ queryKey: ['tasks', 'summary'] })
+      qc.invalidateQueries({ queryKey: ['tasks', 'mine'] })
+      qc.invalidateQueries({ queryKey: ['dashboard', 'summary'] })
+      qc.invalidateQueries({ queryKey: ['projects'] })
+      qc.invalidateQueries({ queryKey: ['project', projectId] })
     },
   })
 
@@ -155,9 +157,9 @@ export function KanbanBoard({ tasks, projectId }: KanbanBoardProps) {
             id={col.id}
             label={col.label}
             tasks={grouped[col.id]}
+            projectId={projectId}
             onDelete={(id) => deleteTask.mutate(id)}
-            onAddTask={(title) => createTask.mutate({ title, status: col.id })}
-            isCreating={createTask.isPending}
+            onOpen={openTask}
           />
         ))}
       </div>
@@ -166,6 +168,15 @@ export function KanbanBoard({ tasks, projectId }: KanbanBoardProps) {
       <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.18,0.67,0.6,1.22)' }}>
         {activeTask && <KanbanCard task={activeTask} isDragging />}
       </DragOverlay>
+
+      {editingTask && (
+        <EditTaskSheet
+          task={editingTask}
+          projectId={projectId}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+        />
+      )}
     </DndContext>
   )
 }

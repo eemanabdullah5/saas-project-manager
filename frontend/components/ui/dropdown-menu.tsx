@@ -18,7 +18,7 @@ const DropdownMenuContent = React.forwardRef<
       sideOffset={sideOffset}
       className={cn(
         'z-50 min-w-[160px] overflow-hidden rounded-lg p-1',
-        'border border-border/60 bg-[hsl(240_8%_9%)] shadow-panel',
+        'border border-border bg-popover shadow-panel',
         'data-[state=open]:animate-in  data-[state=open]:fade-in-0  data-[state=open]:zoom-in-95',
         'data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95',
         className,
@@ -43,7 +43,7 @@ const DropdownMenuItem = React.forwardRef<
       'transition-colors duration-100',
       variant === 'destructive'
         ? 'text-destructive focus:bg-destructive/10 focus:text-destructive'
-        : 'text-foreground/80 focus:bg-white/[0.06] focus:text-foreground',
+        : 'text-foreground/80 focus:bg-black/[0.04] focus:text-foreground',
       className,
     )}
     {...props}
